@@ -1,6 +1,7 @@
 import type { PageServerLoad } from './$types';
-import { destinos } from '#lib/server/db-mock.ts';
+import { supabase } from '#lib/server/supabase.ts';
 
 export const load: PageServerLoad = async () => {
-  return { destinos };
+  const { data } = await supabase.from('destinos').select('*').order('nombre');
+  return { destinos: data ?? [] };
 };

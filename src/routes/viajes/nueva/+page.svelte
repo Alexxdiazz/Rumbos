@@ -1,11 +1,17 @@
 <script lang="ts">
-  let { data, form } = $props();
+  import type { PageProps } from './$types';
+
+  let { data, form }: PageProps = $props();
 </script>
 
 <h1>Nueva Viaje</h1>
 
 {#if form?.exito}
-  <p class="ok">✅ ¡Viaje "{form.titulo}" creada con éxito!</p>
+  <p class="ok">✅ ¡Viaje "{form.titulo}" creado con éxito!</p>
+{/if}
+
+{#if form?.errores?.general}
+  <p class="err">{form.errores.general}</p>
 {/if}
 
 <form method="POST">
@@ -46,14 +52,16 @@
   <button type="submit">Crear viaje</button>
 </form>
 
-<h2>Viajes creadas en esta sesión</h2>
+<h2>Viajes guardados</h2>
 
 {#if data.viajes.length === 0}
   <p>Aún no hay viajes.</p>
 {:else}
   <ul>
     {#each data.viajes as v (v.id)}
-      <li><strong>{v.titulo}</strong> — {v.fechaInicio} a {v.fechaFin} — R$ {v.presupuesto}</li>
+      <li>
+        <strong>{v.titulo}</strong> — {v.destinos?.nombre} — {v.fecha_inicio} a {v.fecha_fin} — R$ {v.presupuesto}
+      </li>
     {/each}
   </ul>
 {/if}
