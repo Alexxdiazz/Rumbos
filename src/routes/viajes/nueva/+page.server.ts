@@ -2,6 +2,13 @@ import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { supabase } from '#lib/server/supabase.ts';
 
+type FormErrors = {
+  titulo?: string;
+  destinoId?: string;
+  fechaInicio?: string;
+  fechaFin?: string;
+  general?: string;
+};
 export const load: PageServerLoad = async () => {
   const { data: destinos } = await supabase.from('destinos').select('*').order('nombre');
   const { data: viajes } = await supabase
@@ -21,7 +28,7 @@ export const actions: Actions = {
     const fechaFin = data.get('fechaFin')?.toString() ?? '';
     const presupuesto = Number(data.get('presupuesto')) || 0;
 
-    const errores: Record<string, string> = {};
+    const errores: FormErrors = {};
 
     if (titulo.length < 3) errores.titulo = 'El título debe tener al menos 3 caracteres.';
     if (!destinoId) errores.destinoId = 'Selecciona un destino.';
@@ -44,7 +51,9 @@ export const actions: Actions = {
 
     if (error) {
       return fail(500, {
-        errores: { general: 'Error al guardar el viaje.' },
+        errores: {
+          general: 'Error al guardar el viaje.'
+        } satisfies FormErrors,
         titulo,
         destinoId,
         fechaInicio,
@@ -53,14 +62,14 @@ export const actions: Actions = {
       });
     }
 
-   return {
-  exito: true,
-  titulo,
-  destinoId,
-  fechaInicio,
-  fechaFin,
-  presupuesto,
-  errores
-};
+    return {
+      exito: true,
+      titulo,
+      destinoId,
+      fechaInicio,
+      fechaFin,
+      presupuesto,
+      errores
+    };
   }
 };

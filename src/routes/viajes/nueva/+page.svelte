@@ -19,7 +19,7 @@
     Título
     <input name="titulo" value={form?.titulo ?? ''} />
     {#if form?.errores?.titulo}<span class="err">{form.errores.titulo}</span>{/if}
-  </label>
+    </label>
 
   <label>
     Destino
