@@ -2,62 +2,110 @@ import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { supabase } from '#lib/server/supabase.ts';
 
+type Errores = {
+	general?: string;
+	titulo?: string;
+	destinoId?: string;
+	fechaInicio?: string;
+	fechaFin?: string;
+	presupuesto?: string;
+};
+
+const valoresVacios = {
+	titulo: '',
+	destinoId: '',
+	fechaInicio: '',
+	fechaFin: '',
+	presupuesto: '0'
+};
+
 export const load: PageServerLoad = async () => {
-  const { data: destinos } = await supabase.from('destinos').select('*').order('nombre');
-  const { data: viajes } = await supabase
-    .from('viajes')
-    .select('*, destinos(nombre)')
-    .order('creado_en', { ascending: false });
-  return { destinos: destinos ?? [], viajes: viajes ?? [] };
+	const [destinosRes, viajesRes] = await Promise.all([
+		supabase.from('destinos').select('*').order('nombre'),
+		supabase.from('viajes').select('*, destinos(nombre)').order('id', { ascending: false })
+	]);
+
+	if (destinosRes.error) console.error('Error destinos:', destinosRes.error.message);
+	if (viajesRes.error) console.error('Error viajes:', viajesRes.error.message);
+
+	return {
+		destinos: destinosRes.data ?? [],
+		viajes: viajesRes.data ?? []
+	};
 };
 
 export const actions: Actions = {
-  crear: async ({ request }) => {
-    const form = await request.formData();
-    const titulo = form.get('titulo')?.toString().trim() ?? '';
-    const destinoId = Number(form.get('destinoId'));
-    const fechaInicio = form.get('fechaInicio')?.toString() ?? '';
-    const fechaFin = form.get('fechaFin')?.toString() ?? '';
-    const presupuesto = Number(form.get('presupuesto')) || 0;
+	crear: async ({ request }) => {
+		const f = await request.formData();
+		const valores = {
+			titulo: String(f.get('titulo') ?? '').trim(),
+			destinoId: String(f.get('destinoId') ?? ''),
+			fechaInicio: String(f.get('fechaInicio') ?? ''),
+			fechaFin: String(f.get('fechaFin') ?? ''),
+			presupuesto: String(f.get('presupuesto') ?? '0')
+		};
 
-    const errores: Record<string, string> = {};
-    if (titulo.length < 3) errores.titulo = 'El título debe tener al menos 3 caracteres.';
-    if (!destinoId) errores.destinoId = 'Selecciona un destino.';
-    if (!fechaInicio) errores.fechaInicio = 'Ingresa la fecha de inicio.';
-    if (!fechaFin) errores.fechaFin = 'Ingresa la fecha de fin.';
-    if (fechaInicio && fechaFin && fechaFin < fechaInicio)
-      errores.fechaFin = 'La fecha de fin debe ser posterior a la de inicio.';
+		const errores: Errores = {};
+		if (!valores.titulo) errores.titulo = 'El título es obligatorio';
+		if (!valores.destinoId) errores.destinoId = 'Elige un destino';
+		if (!valores.fechaInicio) errores.fechaInicio = 'Indica la fecha de inicio';
+		if (!valores.fechaFin) errores.fechaFin = 'Indica la fecha de fin';
+		if (valores.fechaInicio && valores.fechaFin && valores.fechaFin < valores.fechaInicio) {
+			errores.fechaFin = 'La fecha de fin no puede ser anterior al inicio';
+		}
+		if (Number(valores.presupuesto) < 0) errores.presupuesto = 'No puede ser negativo';
 
-    if (Object.keys(errores).length > 0) return fail(400, { errores, titulo });
+		if (Object.keys(errores).length > 0) {
+			return fail(400, { exito: false, valores, errores });
+		}
 
-    const { error } = await supabase.from('viajes').insert({
-      titulo,
-      destino_id: destinoId,
-      fecha_inicio: fechaInicio,
-      fecha_fin: fechaFin,
-      presupuesto
-    });
+		const { error } = await supabase.from('viajes').insert({
+			titulo: valores.titulo,
+			destino_id: Number(valores.destinoId),
+			fecha_inicio: valores.fechaInicio,
+			fecha_fin: valores.fechaFin,
+			presupuesto: Number(valores.presupuesto)
+		});
 
-    if (error) return fail(500, { errores: { general: 'Error al guardar el viaje.' } });
-    return { exito: true, titulo };
-  },
+		if (error) {
+			console.error('Error al crear viaje:', error.message);
+			const e: Errores = { general: 'No se pudo guardar el viaje' };
+			return fail(500, { exito: false, valores, errores: e });
+		}
 
+		return { exito: true, valores: { ...valoresVacios, titulo: valores.titulo }, errores: {} as Errores };
+	},
+
+	excluir: async ({ request }) => {
+		const f = await request.formData();
+		const id = Number(f.get('id'));
+
+		if (!id) {
+			const e: Errores = { general: 'ID inválido' };
+			return fail(400, { exito: false, valores: valoresVacios, errores: e });
+		}
+
+		const { error } = await supabase.from('viajes').delete().eq('id', id);
+		if (error) {
+			console.error('Error al excluir:', error.message);
+			const e: Errores = { general: 'No se pudo eliminar el viaje' };
+			return fail(500, { exito: false, valores: valoresVacios, errores: e });
+		}
+
+		return { exito: false, valores: valoresVacios, errores: {} as Errores };
+	},
+  
   editar: async ({ request }) => {
-    const form = await request.formData();
-    const id = Number(form.get('id'));
-    const titulo = form.get('titulo')?.toString().trim() ?? '';
-    if (titulo.length < 3) return fail(400, { errores: { titulo: 'Título muy corto.' } });
-
-    const { error } = await supabase.from('viajes').update({ titulo }).eq('id', id);
-    if (error) return fail(500, { errores: { general: 'Error al editar.' } });
-    return { exito: true };
-  },
-
-  excluir: async ({ request }) => {
-    const form = await request.formData();
-    const id = Number(form.get('id'));
-    const { error } = await supabase.from('viajes').delete().eq('id', id);
-    if (error) return fail(500, { errores: { general: 'Error al eliminar.' } });
-    return { exito: true };
+  const f = await request.formData();
+  const id = Number(f.get('id'));
+  const titulo = String(f.get('titulo') ?? '').trim();
+  if (!id || !titulo) {
+    return fail(400, { exito: false, valores: valoresVacios, errores: { general: 'Datos inválidos' } as Errores });
   }
+  const { error } = await supabase.from('viajes').update({ titulo }).eq('id', id);
+  if (error) {
+    return fail(500, { exito: false, valores: valoresVacios, errores: { general: 'No se pudo editar' } as Errores });
+  }
+  return { exito: false, valores: valoresVacios, errores: {} as Errores };
+}
 };
