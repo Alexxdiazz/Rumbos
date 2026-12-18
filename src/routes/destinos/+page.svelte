@@ -1,7 +1,5 @@
 <script lang="ts">
-  import type { PageProps } from './$types';
-
-  let { data, form }: PageProps = $props();
+  let { data } = $props();
 </script>
 
 <h1>Destinos disponibles</h1>
@@ -10,9 +8,9 @@
 <div class="grid">
   {#each data.destinos as d (d.id)}
     <article class="card">
-      <h2>{d.nome}</h2>
+      <h2>{d.nombre}</h2>
       <p><strong>{d.pais}</strong> — {d.continente}</p>
-      <p>{d.descricao}</p>
+      <p>{d.descripción}</p>
     </article>
   {/each}
 </div>

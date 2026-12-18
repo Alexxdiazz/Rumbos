@@ -13,6 +13,6 @@ export type Viaje = {
   fecha_inicio: string;
   fecha_fin: string;
   presupuesto: number;
-  created_at: string;
+  creado_en: string;
   destinos?: { nombre: string } | null;
 };

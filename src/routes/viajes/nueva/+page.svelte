@@ -1,32 +1,29 @@
 <script lang="ts">
-  import type { PageProps } from './$types';
-
-  let { data, form }: PageProps = $props();
+  let { data, form } = $props();
 </script>
 
-<h1>Nueva Viaje</h1>
+<h1>Nuevo Viaje</h1>
 
 {#if form?.exito}
   <p class="ok">✅ ¡Viaje "{form.titulo}" creado con éxito!</p>
 {/if}
-
 {#if form?.errores?.general}
   <p class="err">{form.errores.general}</p>
 {/if}
 
-<form method="POST">
+<form method="POST" action="?/crear">
   <label>
     Título
     <input name="titulo" value={form?.titulo ?? ''} />
     {#if form?.errores?.titulo}<span class="err">{form.errores.titulo}</span>{/if}
-    </label>
+  </label>
 
   <label>
     Destino
     <select name="destinoId">
       <option value="">-- elige uno --</option>
       {#each data.destinos as d (d.id)}
-        <option value={d.id} selected={form?.destinoId === d.id}>{d.nombre} ({d.pais})</option>
+        <option value={d.id}>{d.nombre} ({d.pais})</option>
       {/each}
     </select>
     {#if form?.errores?.destinoId}<span class="err">{form.errores.destinoId}</span>{/if}
@@ -34,18 +31,16 @@
 
   <label>
     Fecha de inicio
-    <input type="date" name="fechaInicio" value={form?.fechaInicio ?? ''} />
-    {#if form?.errores?.fechaInicio}<span class="err">{form.errores.fechaInicio}</span>{/if}
+    <input type="date" name="fechaInicio" />
   </label>
 
   <label>
     Fecha de fin
-    <input type="date" name="fechaFin" value={form?.fechaFin ?? ''} />
-    {#if form?.errores?.fechaFin}<span class="err">{form.errores.fechaFin}</span>{/if}
+    <input type="date" name="fechaFin" />
   </label>
 
   <label>
-    Presupuesto previsto (R$)
+    Presupuesto
     <input type="number" name="presupuesto" min="0" step="0.01" value={form?.presupuesto ?? 0} />
   </label>
 
@@ -61,6 +56,10 @@
     {#each data.viajes as v (v.id)}
       <li>
         <strong>{v.titulo}</strong> — {v.destinos?.nombre} — {v.fecha_inicio} a {v.fecha_fin} — R$ {v.presupuesto}
+        <form method="POST" action="?/excluir" style="display:inline">
+          <input type="hidden" name="id" value={v.id} />
+          <button type="submit">Eliminar</button>
+        </form>
       </li>
     {/each}
   </ul>
@@ -71,7 +70,6 @@
   label { display: flex; flex-direction: column; font-weight: 500; }
   input, select { padding: 0.4rem; border: 1px solid #ccc; border-radius: 4px; }
   button { padding: 0.6rem; background: #1e3a8a; color: white; border: none; border-radius: 4px; cursor: pointer; }
-  button:hover { background: #16306e; }
   .ok { color: green; font-weight: bold; }
   .err { color: #c00; font-size: 0.85rem; }
 </style>
