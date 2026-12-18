@@ -75,9 +75,40 @@
     {#each data.viajes as v (v.id)}
       <li>
         {#if editandoId === v.id}
-          <form method="POST" action="?/editar" style="display:inline">
+          <form method="POST" action="?/editar" class="editar">
             <input type="hidden" name="id" value={v.id} />
-            <input type="text" name="titulo" value={v.titulo} required />
+
+            <label>
+              Título
+              <input type="text" name="titulo" value={v.titulo} required />
+            </label>
+
+            <label>
+              Destino
+              <select name="destinoId">
+                {#each data.destinos as d (d.id)}
+                  <option value={d.id} selected={d.id === v.destino_id}>
+                    {d.nombre} ({d.pais})
+                  </option>
+                {/each}
+              </select>
+            </label>
+
+            <label>
+              Fecha de inicio
+              <input type="date" name="fechaInicio" value={v.fecha_inicio} required />
+            </label>
+
+            <label>
+              Fecha de fin
+              <input type="date" name="fechaFin" value={v.fecha_fin} required />
+            </label>
+
+            <label>
+              Presupuesto
+              <input type="number" name="presupuesto" min="0" step="0.01" value={v.presupuesto} />
+            </label>
+
             <button type="submit">Guardar</button>
             <button type="button" onclick={() => (editandoId = null)}>Cancelar</button>
           </form>

@@ -96,16 +96,49 @@ export const actions: Actions = {
 	},
 
 	editar: async ({ request }) => {
-		const f = await request.formData();
-		const id = Number(f.get('id'));
-		const titulo = String(f.get('titulo') ?? '').trim();
-		if (!id || !titulo) {
-			return fail(400, { exito: false, valores: valoresVacios, errores: { general: 'Datos inválidos' } as Errores });
-		}
-		const { error } = await supabase.from('viajes').update({ titulo }).eq('id', id);
-		if (error) {
-			return fail(500, { exito: false, valores: valoresVacios, errores: { general: 'No se pudo editar' } as Errores });
-		}
-		return { exito: false, valores: valoresVacios, errores: {} as Errores };
-	}
+  const f = await request.formData();
+
+  const id = Number(f.get('id'));
+  const valores = {
+    titulo: String(f.get('titulo') ?? '').trim(),
+    destinoId: String(f.get('destinoId') ?? ''),
+    fechaInicio: String(f.get('fechaInicio') ?? ''),
+    fechaFin: String(f.get('fechaFin') ?? ''),
+    presupuesto: String(f.get('presupuesto') ?? '0')
+  };
+
+  const errores: Errores = {};
+  if (!id) errores.general = 'ID inválido';
+  if (!valores.titulo) errores.titulo = 'El título es obligatorio';
+  if (!valores.destinoId) errores.destinoId = 'Elige un destino';
+  if (!valores.fechaInicio) errores.fechaInicio = 'Indica la fecha de inicio';
+  if (!valores.fechaFin) errores.fechaFin = 'Indica la fecha de fin';
+  if (valores.fechaInicio && valores.fechaFin && valores.fechaFin < valores.fechaInicio) {
+    errores.fechaFin = 'La fecha de fin no puede ser anterior al inicio';
+  }
+  if (Number(valores.presupuesto) < 0) errores.presupuesto = 'No puede ser negativo';
+
+  if (Object.keys(errores).length > 0) {
+    return fail(400, { exito: false, valores, errores });
+  }
+
+  const { error } = await supabase
+    .from('viajes')
+    .update({
+      titulo: valores.titulo,
+      destino_id: Number(valores.destinoId),
+      fecha_inicio: valores.fechaInicio,
+      fecha_fin: valores.fechaFin,
+      presupuesto: Number(valores.presupuesto)
+    })
+    .eq('id', id);
+
+  if (error) {
+    console.error('Error al editar:', error.message);
+    const e: Errores = { general: 'No se pudo editar el viaje' };
+    return fail(500, { exito: false, valores, errores: e });
+  }
+
+  return { exito: false, valores: valoresVacios, errores: {} as Errores };
+}
 };
