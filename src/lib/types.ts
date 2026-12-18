@@ -3,7 +3,7 @@ export type Destino = {
   nombre: string;
   pais: string;
   continente: string | null;
-  descripcion: string | null;
+  descripción: string | null;
 };
 
 export type Viaje = {
