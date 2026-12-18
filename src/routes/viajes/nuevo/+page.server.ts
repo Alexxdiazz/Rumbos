@@ -94,18 +94,18 @@ export const actions: Actions = {
 
 		return { exito: false, valores: valoresVacios, errores: {} as Errores };
 	},
-  
-  editar: async ({ request }) => {
-  const f = await request.formData();
-  const id = Number(f.get('id'));
-  const titulo = String(f.get('titulo') ?? '').trim();
-  if (!id || !titulo) {
-    return fail(400, { exito: false, valores: valoresVacios, errores: { general: 'Datos inválidos' } as Errores });
-  }
-  const { error } = await supabase.from('viajes').update({ titulo }).eq('id', id);
-  if (error) {
-    return fail(500, { exito: false, valores: valoresVacios, errores: { general: 'No se pudo editar' } as Errores });
-  }
-  return { exito: false, valores: valoresVacios, errores: {} as Errores };
-}
+
+	editar: async ({ request }) => {
+		const f = await request.formData();
+		const id = Number(f.get('id'));
+		const titulo = String(f.get('titulo') ?? '').trim();
+		if (!id || !titulo) {
+			return fail(400, { exito: false, valores: valoresVacios, errores: { general: 'Datos inválidos' } as Errores });
+		}
+		const { error } = await supabase.from('viajes').update({ titulo }).eq('id', id);
+		if (error) {
+			return fail(500, { exito: false, valores: valoresVacios, errores: { general: 'No se pudo editar' } as Errores });
+		}
+		return { exito: false, valores: valoresVacios, errores: {} as Errores };
+	}
 };

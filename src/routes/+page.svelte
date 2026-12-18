@@ -1,6 +1,6 @@
-<h1>Bem-vindo ao Rumbos</h1>
-<p>Explore destinos, salve lugares e planeje suas viajes em um só lugar.</p>
+<h1>Bienvenido a Rumbos</h1>
+<p>Explora destinos, salva lugares y administra tus viajes en un solo lugar.</p>
 <ul>
-  <li><a href="/destinos">Ver destinos disponíveis</a></li>
-  <li><a href="/viajes/nova">Criar uma nova viaje</a></li>
+  <li><a href="/destinos">Ver destinos disponibles</a></li>
+  <li><a href="/viajes/nuevo">Crear un nuevo viaje</a></li>
 </ul>

@@ -7,7 +7,7 @@
   <nav>
     <a href="/">Inicio</a>
     <a href="/destinos">Destinos</a>
-    <a href="/viajes/nueva">Nueva Viaje</a>
+    <a href="/viajes/nuevo">Nuevo Viaje</a>
   </nav>
 </header>
 
