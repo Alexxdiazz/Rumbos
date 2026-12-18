@@ -5,6 +5,7 @@
 
   const f = $derived((form ?? {}) as {
     exito?: boolean;
+     mensaje?: string;
     valores?: {
       titulo?: string;
       destinoId?: string;
@@ -21,9 +22,15 @@
 {#if f.exito && f.valores?.titulo}
   <p class="ok">✅ ¡Viaje "{f.valores.titulo}" creado con éxito!</p>
 {/if}
+
+{#if f.mensaje}
+  <p class="ok">{f.mensaje}</p>
+{/if}
 {#if f.errores?.general}
   <p class="err">{f.errores.general}</p>
+  
 {/if}
+
 
 <form method="POST" action="?/crear">
   <label>

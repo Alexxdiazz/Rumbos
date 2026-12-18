@@ -92,7 +92,7 @@ export const actions: Actions = {
 			return fail(500, { exito: false, valores: valoresVacios, errores: e });
 		}
 
-		return { exito: false, valores: valoresVacios, errores: {} as Errores };
+		return { exito: false, mensaje: 'Viaje eliminado con éxito', valores: valoresVacios, errores: {} as Errores };
 	},
 
 	editar: async ({ request }) => {
@@ -139,6 +139,6 @@ export const actions: Actions = {
     return fail(500, { exito: false, valores, errores: e });
   }
 
-  return { exito: false, valores: valoresVacios, errores: {} as Errores };
+  return { exito: false, mensaje: 'Viaje editado con éxito', valores: valoresVacios, errores: {} as Errores };
 }
 };
