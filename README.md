@@ -38,8 +38,6 @@ npm run dev
 | fecha_inicio | fecha | Fecha de inicio |
 | fecha_fin | fecha | Fecha de fin |
 | presupuesto | numérico | Presupuesto previsto |
-| creado_en | timestamp | Fecha de creación |
+| created_at | timestamp | Fecha de creación |
 
-## Configuración
 
-Crear un archivo `.env` en la raíz con:
