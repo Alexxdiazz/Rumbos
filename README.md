@@ -15,3 +15,31 @@ Cómo ejecutar el proyecto
 ---bash--
 npm install
 npm run dev
+
+## Base de datos (Supabase / PostgreSQL)
+
+### Tabla `destinos`
+
+| Columna | Tipo | Descripción |
+|---|---|---|
+| id | int8 (PK) | Identificador |
+| nombre | text | Nombre del destino |
+| pais | text | País |
+| continente | text | Continente |
+| descripción | text | Descripción |
+
+### Tabla `viajes`
+
+| Columna | Tipo | Descripción |
+|---|---|---|
+| id | int8 (PK) | Identificador |
+| titulo | text | Título del viaje |
+| destino_id | int8 (FK → destinos.id) | Destino asociado |
+| fecha_inicio | fecha | Fecha de inicio |
+| fecha_fin | fecha | Fecha de fin |
+| presupuesto | numérico | Presupuesto previsto |
+| creado_en | timestamp | Fecha de creación |
+
+## Configuración
+
+Crear un archivo `.env` en la raíz con:
